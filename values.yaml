@@ -8,7 +8,7 @@ images:
 
 deploy:
   # [USER] Specify the number of nodes in the cluster.
-  replicas: 1
+  replicas: 3
 
   clusterDomain: cluster.local
 
@@ -48,6 +48,7 @@ deploy:
         memory: 512Mi
 
   security:
+    useCertbot: true
     secretName: ""
     batch: ""
   expose:
