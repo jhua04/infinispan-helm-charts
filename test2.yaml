@@ -19,10 +19,10 @@ metadata:
 type: Opaque
 stringData:
   username: monitor
-  password: bGTpAP53
+  password: 3rsn2fBO
   identities-batch: |-
-    user create developer -p bGTpAP53 -g admin
-    user create monitor -p bGTpAP53 --users-file metrics-users.properties --groups-file metrics-groups.properties
+    user create developer -p 3rsn2fBO -g admin
+    user create monitor -p 3rsn2fBO --users-file metrics-users.properties --groups-file metrics-groups.properties
 ---
 # Source: infinispan/templates/configmap.yaml
 apiVersion: v1
@@ -297,6 +297,84 @@ spec:
     clusterName: release-name
     app: infinispan-pod
 ---
+# Source: infinispan/templates/service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: infinispan-xsite-0
+  annotations:
+    meta.helm.sh/release-name: release-name
+    meta.helm.sh/release-namespace: default
+  labels:
+    app: infinispan-xsite
+    clusterName: release-name
+    helm.sh/chart: infinispan-0.8.0
+    meta.helm.sh/release-name: release-name
+    meta.helm.sh/release-namespace: default
+    app.kubernetes.io/version: "16.1"
+    app.kubernetes.io/managed-by: Helm
+    
+spec:
+  type: ClusterIP
+  ports:
+    - port: 7900
+      protocol: TCP
+      name: xsite
+  selector:
+    statefulset.kubernetes.io/pod-name: release-name-0
+---
+# Source: infinispan/templates/service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: infinispan-xsite-1
+  annotations:
+    meta.helm.sh/release-name: release-name
+    meta.helm.sh/release-namespace: default
+  labels:
+    app: infinispan-xsite
+    clusterName: release-name
+    helm.sh/chart: infinispan-0.8.0
+    meta.helm.sh/release-name: release-name
+    meta.helm.sh/release-namespace: default
+    app.kubernetes.io/version: "16.1"
+    app.kubernetes.io/managed-by: Helm
+    
+spec:
+  type: ClusterIP
+  ports:
+    - port: 7900
+      protocol: TCP
+      name: xsite
+  selector:
+    statefulset.kubernetes.io/pod-name: release-name-1
+---
+# Source: infinispan/templates/service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: infinispan-xsite-2
+  annotations:
+    meta.helm.sh/release-name: release-name
+    meta.helm.sh/release-namespace: default
+  labels:
+    app: infinispan-xsite
+    clusterName: release-name
+    helm.sh/chart: infinispan-0.8.0
+    meta.helm.sh/release-name: release-name
+    meta.helm.sh/release-namespace: default
+    app.kubernetes.io/version: "16.1"
+    app.kubernetes.io/managed-by: Helm
+    
+spec:
+  type: ClusterIP
+  ports:
+    - port: 7900
+      protocol: TCP
+      name: xsite
+  selector:
+    statefulset.kubernetes.io/pod-name: release-name-2
+---
 # Source: infinispan/templates/statefulset.yaml
 apiVersion: apps/v1
 kind: StatefulSet
@@ -325,7 +403,7 @@ spec:
     metadata:
       annotations:
         checksum/config: fdf047fb58cc12c1dac26d2cb8e25067d74deec9a504439de3de248036216718
-        checksum/identities: 68c1825d80e3733d178a8a0907652c62a4b63dea426ea994aca6a7db091e19f2
+        checksum/identities: e148d3426bbb887d56ddb769dc583645b58070964efa457e247b1aac87e3f4d7
         
       labels:
         clusterName: release-name
@@ -444,6 +522,31 @@ spec:
         resources:
           requests:
             storage: 1Gi
+---
+# Source: infinispan/templates/route.yaml
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: release-name
+  annotations:
+    meta.helm.sh/release-name: release-name
+    meta.helm.sh/release-namespace: default
+  labels:
+    app: infinispan-route
+    clusterName: release-name
+    helm.sh/chart: infinispan-0.8.0
+    meta.helm.sh/release-name: release-name
+    meta.helm.sh/release-namespace: default
+    app.kubernetes.io/version: "16.1"
+    app.kubernetes.io/managed-by: Helm
+spec: 
+  tls:
+    termination: passthrough
+  port:
+    targetPort: 11222
+  to:
+    kind: Service
+    name: release-name
 ---
 # Source: infinispan/templates/tests/test-connection.yaml
 apiVersion: v1
