@@ -14,7 +14,7 @@ deploy:
             TCP:
               bindPort: 7900
             TCPPING:
-              initialHosts: infinispan-0.infinispan-headless:7900,infinispan-1.infinispan-headless:7900,infinispan-2.infinispan-headless:7900
+              initialHosts: infinispan-xsite-0-route-jhua04-dev.apps.rm1.0a51.p1.openshiftapps.com[443],infinispan-xsite-0-route-suke04-dev.apps.rm1.0a51.p1.openshiftapps.com[443]
               stack.position: MPING
               stack.combine: REPLACE
         xsite:
@@ -24,7 +24,6 @@ deploy:
               site: jhua04
               maxSiteMasters: 5
               canBecomeSiteMaster: true
-              canForwardLocalClusters: true
               relayMulticasts: false
             remoteSites:
               defaultStack: bridge

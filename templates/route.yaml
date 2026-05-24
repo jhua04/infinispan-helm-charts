@@ -49,6 +49,6 @@ spec:
     targetPort: 7900
   to:
     kind: Service
-    name: infinispan-xsite-{{ . }}
+    name: infinispan-xsite-{{ . }}-service
 {{- end }}
 {{- end }}

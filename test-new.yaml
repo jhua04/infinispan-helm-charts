@@ -19,11 +19,11 @@ metadata:
 type: Opaque
 stringData:
   username: monitor
-  password: uJixXx9z
+  password: skFtYeXC
   identities-batch: |-
     credentials add keystore -c password -p secret --path="internal-credentials.pfx"
-    user create developer -p uJixXx9z -g admin
-    user create monitor -p uJixXx9z --users-file metrics-users.properties --groups-file metrics-groups.properties
+    user create developer -p skFtYeXC -g admin
+    user create monitor -p skFtYeXC --users-file metrics-users.properties --groups-file metrics-groups.properties
 ---
 # Source: infinispan/templates/tls_secret.yaml
 apiVersion: v1
@@ -179,7 +179,7 @@ data:
               TCP:
                 bindPort: 7900
               TCPPING:
-                initialHosts: infinispan-0.infinispan-headless:7900,infinispan-1.infinispan-headless:7900,infinispan-2.infinispan-headless:7900
+                initialHosts: infinispan-xsite-0-route-jhua04-dev.apps.rm1.0a51.p1.openshiftapps.com[443],infinispan-xsite-0-route-suke04-dev.apps.rm1.0a51.p1.openshiftapps.com[443]
                 stack.combine: REPLACE
                 stack.position: MPING
               extends: tcp
@@ -188,13 +188,13 @@ data:
               extends: kubernetes
               relay.RELAY2:
                 canBecomeSiteMaster: true
-                canForwardLocalClusters: true
                 maxSiteMasters: 5
                 relayMulticasts: false
                 site: jhua04
               remoteSites:
                 defaultStack: bridge
-                remoteSite: jhua04
+                remoteSite:
+                  name: jhua04
       server:
         endpoints:
         - connectors:
@@ -572,8 +572,8 @@ spec:
   template:
     metadata:
       annotations:
-        checksum/config: d1e078196e9860a13e63c3805dd7cc1495d9d28054bdf290c43b93772502dee7
-        checksum/identities: 164da7c2ba96003bdb29140e4f7a1fa2de19aea93b0a91d9d59a4d14de689fcd
+        checksum/config: 9c00441b38f579c3d7b79bbd287c87c780d25611942bed93d08a744073a30cb6
+        checksum/identities: 699b15816aadcf0a14c07685573aff1b5e39f8039afd2afda5362e58d7dfac36
         
       labels:
         clusterName: infinispan
@@ -751,7 +751,7 @@ spec:
     targetPort: 7900
   to:
     kind: Service
-    name: infinispan-xsite-0
+    name: infinispan-xsite-0-service
 ---
 # Source: infinispan/templates/route.yaml
 apiVersion: route.openshift.io/v1
@@ -776,7 +776,7 @@ spec:
     targetPort: 7900
   to:
     kind: Service
-    name: infinispan-xsite-1
+    name: infinispan-xsite-1-service
 ---
 # Source: infinispan/templates/route.yaml
 apiVersion: route.openshift.io/v1
@@ -801,7 +801,7 @@ spec:
     targetPort: 7900
   to:
     kind: Service
-    name: infinispan-xsite-2
+    name: infinispan-xsite-2-service
 ---
 # Source: infinispan/templates/tests/test-connection.yaml
 apiVersion: v1
