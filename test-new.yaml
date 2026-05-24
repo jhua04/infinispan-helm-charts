@@ -19,11 +19,11 @@ metadata:
 type: Opaque
 stringData:
   username: monitor
-  password: GFRHNqYz
+  password: uJixXx9z
   identities-batch: |-
     credentials add keystore -c password -p secret --path="internal-credentials.pfx"
-    user create developer -p GFRHNqYz -g admin
-    user create monitor -p GFRHNqYz --users-file metrics-users.properties --groups-file metrics-groups.properties
+    user create developer -p uJixXx9z -g admin
+    user create monitor -p uJixXx9z --users-file metrics-users.properties --groups-file metrics-groups.properties
 ---
 # Source: infinispan/templates/tls_secret.yaml
 apiVersion: v1
@@ -172,6 +172,29 @@ data:
           node-name: ${infinispan.node.name:}
           stack: kubernetes
           urn:infinispan:server:16.1:securityRealm: cluster-transport
+      jgroups:
+        stacks:
+          bridge:
+            stack:
+              TCP:
+                bindPort: 7900
+              TCPPING:
+                initialHosts: infinispan-0.infinispan-headless:7900,infinispan-1.infinispan-headless:7900,infinispan-2.infinispan-headless:7900
+                stack.combine: REPLACE
+                stack.position: MPING
+              extends: tcp
+          xsite:
+            stack:
+              extends: kubernetes
+              relay.RELAY2:
+                canBecomeSiteMaster: true
+                canForwardLocalClusters: true
+                maxSiteMasters: 5
+                relayMulticasts: false
+                site: jhua04
+              remoteSites:
+                defaultStack: bridge
+                remoteSite: jhua04
       server:
         endpoints:
         - connectors:
@@ -549,8 +572,8 @@ spec:
   template:
     metadata:
       annotations:
-        checksum/config: d3d395c8734c57a4dcd527cdb36e9b1cf00c58ea33908ae68e56612586da0623
-        checksum/identities: 6877b2bf88b167cec600ad5bde03b0306ea243be7b758c847c565f91df4ca7e8
+        checksum/config: d1e078196e9860a13e63c3805dd7cc1495d9d28054bdf290c43b93772502dee7
+        checksum/identities: 164da7c2ba96003bdb29140e4f7a1fa2de19aea93b0a91d9d59a4d14de689fcd
         
       labels:
         clusterName: infinispan

@@ -6,6 +6,30 @@ deploy:
     endpointSecretName: "tls-secret"
     transportSecretName: "tls-secret"
   infinispan:
+    jgroups:
+      stacks:
+        bridge:
+          stack:
+            extends: tcp
+            TCP:
+              bindPort: 7900
+            TCPPING:
+              initialHosts: infinispan-0.infinispan-headless:7900,infinispan-1.infinispan-headless:7900,infinispan-2.infinispan-headless:7900
+              stack.position: MPING
+              stack.combine: REPLACE
+        xsite:
+          stack:
+            extends: kubernetes
+            relay.RELAY2:
+              site: jhua04
+              maxSiteMasters: 5
+              canBecomeSiteMaster: true
+              canForwardLocalClusters: true
+              relayMulticasts: false
+            remoteSites:
+              defaultStack: bridge
+              remoteSite:
+                jhua04
     cacheContainer:
       transport:
          stack: "kubernetes"
