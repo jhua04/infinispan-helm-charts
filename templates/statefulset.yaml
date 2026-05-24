@@ -84,7 +84,7 @@ spec:
           imagePullPolicy: {{ .Values.deploy.container.imagePullPolicy }}
           args:
             - --cluster-name={{ include "infinispan-helm-charts.name" . }}
-            - --server-config=/etc/config/infinispan.yml
+            - --server-config=/etc/config/infinispan.xml
             - --logging-config=/etc/config/log4j2.xml
             - --bind-address=0.0.0.0
             - -Djgroups.dns.query={{ printf "%s-ping.%s.svc.%s" (include "infinispan-helm-charts.name" .) .Release.Namespace .Values.deploy.clusterDomain }}
@@ -147,11 +147,11 @@ spec:
               name: data-volume
             - mountPath: /etc/security
               name: identities-volume
-          {{- if  and .Values.deploy.ssl (ne .Values.deploy.ssl.transportSecretName "")}}
+          {{- if .Values.deploy.security.useCertbot }}
+            - mountPath: /opt/infinispan/server/conf/certs
+              name: infinispan-keystore
             - mountPath: "/etc/encrypt/transport"
               name: "transport-encrypt-volume"
-          {{- end }}
-          {{- if  and .Values.deploy.ssl (ne .Values.deploy.ssl.endpointSecretName "")}}
             - mountPath: "/etc/encrypt/endpoint"
               name: "encrypt-volume"
           {{- end }}
@@ -165,16 +165,17 @@ spec:
         - name: identities-volume
           secret:
             secretName: {{ include "infinispan-helm-charts.secret" . }}
-         {{- if  and .Values.deploy.ssl (ne .Values.deploy.ssl.transportSecretName "")}}
+        {{- if .Values.deploy.security.useCertbot }}
+        - name: infinispan-keystore
+          secret:
+            secretName: infinispan-tls-secret
         - name: "transport-encrypt-volume"
           secret:
-            secretName: {{ .Values.deploy.ssl.transportSecretName }}
-         {{- end }}
-         {{- if  and .Values.deploy.ssl (ne .Values.deploy.ssl.endpointSecretName "")}}
+            secretName: infinispan-tls-secret
         - name: "encrypt-volume"
           secret:
-            secretName: {{ .Values.deploy.ssl.endpointSecretName }}
-         {{- end }}
+            secretName: infinispan-tls-secret
+        {{- end }}
         {{- if .Values.deploy.container.storage.ephemeral }}
         - name: data-volume
           emptyDir: { }
