@@ -8,8 +8,8 @@ images:
 
 deploy:
   # [USER] Specify the number of nodes in the cluster.
-  replicas: 1
-
+  replicas: 3
+  crossSite: true
   clusterDomain: cluster.local
 
   container:

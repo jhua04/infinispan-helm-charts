@@ -4,7 +4,7 @@ deploy:
       credentials add keystore -c password -p secret --path="internal-credentials.pfx"
   ssl:
     endpointSecretName: "tls-secret"
-    transportSecretName: "transport-tls-secret"
+    transportSecretName: "tls-secret"
   infinispan:
     cacheContainer:
       transport:
@@ -47,12 +47,12 @@ deploy:
             ssl:
               keystore:
                 alias: "server"
-                path: "/etc/encrypt/transport/cert.p12"
+                path: "/etc/encrypt/transport/keystore.p12"
                 credentialReference:
                   store: credentials
                   alias: keystore
               truststore:
-                path: "/etc/encrypt/transport/cert.p12"
+                path: "/etc/encrypt/transport/keystore.p12"
                 credentialReference:
                   store: credentials
                   alias: keystore

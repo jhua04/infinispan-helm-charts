@@ -1,5 +1,4 @@
 {{- if eq (.Values.deploy.expose.type) "Route" }}
-  {{- if .Capabilities.APIVersions.Has "route.openshift.io/v1/Route" }}
 apiVersion: route.openshift.io/v1
 kind: Route
 metadata:
@@ -27,42 +26,29 @@ spec:
   to:
     kind: Service
     name: {{ include "infinispan-helm-charts.name" . }}
-  {{- else if .Capabilities.APIVersions.Has "networking.k8s.io/v1/Ingress" }}
-apiVersion: networking.k8s.io/v1
-kind: Ingress
+  {{- end }}
+{{- if .Values.deploy.crossSite }}
+{{ $count := .Values.deploy.replicas | int }}
+{{ $annotation := include "infinispan-helm-charts.annotations" . | nindent 4 }}
+{{ $labels := include "infinispan-helm-charts.labels" . | nindent 4 }}
+{{- range until $count}}
+---
+apiVersion: route.openshift.io/v1
+kind: Route
 metadata:
-  name: {{ include "infinispan-helm-charts.name" . }}
+  name: infinispan-xsite-{{ . }}-route
   annotations:
-  {{- include "infinispan-helm-charts.annotations" . | nindent 4 }}
-    {{- range .Values.deploy.expose.annotations }}
-    {{ .key | quote }}: {{ .value | quote }}
-  {{- end }}
+    {{- $annotation }}
   labels:
-    app: infinispan-ingress
-  {{- include "infinispan-helm-charts.labels" . | nindent 4 }}
-  {{- if .Values.deploy.expose.annotations }}
-  {{- end }}
+    app: infinispan-xsite-route
+    {{- $labels }}
 spec:
-  rules:
-    - http:
-        paths:
-          - path: /
-            pathType: Prefix
-            backend:
-              service:
-                name: {{ include "infinispan-helm-charts.name" . }}
-                port:
-                  number: 11222
-      {{- if .Values.deploy.expose.host }}
-      host: {{ .Values.deploy.expose.host | quote }}
-      {{- else }}
-  {{- end }}
-  {{- if  and .Values.deploy.ssl (ne .Values.deploy.ssl.endpointSecretName "")}}
   tls:
-    - hosts:
-        {{- if .Values.deploy.expose.host }}
-        - {{ .Values.deploy.expose.host | quote }}
-        {{- end }}
-  {{- end }}
-  {{- end }}
-  {{- end }}
+    termination: passthrough
+  port:
+    targetPort: 7900
+  to:
+    kind: Service
+    name: infinispan-xsite-{{ . }}
+{{- end }}
+{{- end }}

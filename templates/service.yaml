@@ -23,3 +23,31 @@ spec:
       {{- end}}
   selector:
   {{- include "infinispan-helm-charts.selectorLabels" . | nindent 4 }}
+{{- if .Values.deploy.crossSite }}
+{{ $count := .Values.deploy.replicas | int }}
+{{ $podName := printf (include "infinispan-helm-charts.name" .) }}
+{{ $annotation := include "infinispan-helm-charts.annotations" . | nindent 4 }}
+{{ $labels := include "infinispan-helm-charts.labels" . | nindent 4 }}
+{{ $svcLabels := include "infinispan-helm-charts.svcLabels" . | nindent 4 }}
+{{- range until $count}}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: infinispan-xsite-{{ . }}-service
+  annotations:
+  {{- $annotation }}
+  labels:
+    app: infinispan-xsite
+  {{- $labels }}
+  {{- $svcLabels }}
+spec:
+  type: ClusterIP
+  ports:
+    - port: 7900
+      protocol: TCP
+      name: xsite
+  selector:
+    statefulset.kubernetes.io/pod-name: {{ $podName }}-{{ . }}
+{{- end }}
+{{- end }}
