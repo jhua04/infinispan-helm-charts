@@ -29,7 +29,7 @@ deploy:
             remoteSites:
               defaultStack: bridge
               remoteSite:
-                jhua04
+                name: jhua04
     cacheContainer:
       transport:
          stack: "kubernetes"
