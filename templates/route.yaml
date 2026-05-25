@@ -26,29 +26,4 @@ spec:
   to:
     kind: Service
     name: {{ include "infinispan-helm-charts.name" . }}
-  {{- end }}
-{{- if .Values.deploy.crossSite }}
-{{ $count := .Values.deploy.replicas | int }}
-{{ $annotation := include "infinispan-helm-charts.annotations" . | nindent 4 }}
-{{ $labels := include "infinispan-helm-charts.labels" . | nindent 4 }}
-{{- range until $count}}
----
-apiVersion: route.openshift.io/v1
-kind: Route
-metadata:
-  name: infinispan-xsite-{{ . }}-route
-  annotations:
-    {{- $annotation }}
-  labels:
-    app: infinispan-xsite-route
-    {{- $labels }}
-spec:
-  tls:
-    termination: passthrough
-  port:
-    targetPort: 7900
-  to:
-    kind: Service
-    name: infinispan-xsite-{{ . }}-service
-{{- end }}
 {{- end }}

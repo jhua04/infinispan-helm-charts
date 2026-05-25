@@ -11,25 +11,12 @@ deploy:
         bridge:
           stack:
             extends: tcp
-            SSL_KEY_EXCHANGE: 
-              keyStoreName: keystore.p12
-              keyStorePassword: password
-              stack.combine: INSERT_AFTER
-              stack.position: VERIFY_SUSPECT2
-            ASYM_ENCRYPT:
-              asymKeylength: 2048
-              asymAlgorithm: RSA
-              changeKeyOnCoodLeave: false
-              changeKeyOnLeave: false
-              useExternalKeyExchange: true
-              stack.combine: INSERT_BEFORE
-              stack.position: pbcast.NAKACK2
             TCP:
               bindPort: 7900
-            TCPPING:
-              initialHosts: infinispan-xsite-0-route-jhua04-dev.apps.rm1.0a51.p1.openshiftapps.com[443],infinispan-xsite-0-route-suke04-dev.apps.rm1.0a51.p1.openshiftapps.com[443]
-              stack.position: MPING
-              stack.combine: REPLACE
+            TCPGOSSIP:
+              timeout: 3000
+              initialHosts: infinispan-xsite-route-jhua04-dev.apps.rm1.0a51.p1.openshiftapps.com,infinispan-xsite-route-suke04-dev.apps.rm1.0a51.p1.openshiftapps.com
+              numInitialHosts: 2
         xsite:
           stack:
             extends: kubernetes

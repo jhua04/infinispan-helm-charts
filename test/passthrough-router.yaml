@@ -1,0 +1,13 @@
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: infinispan-gossip-router-route
+spec:
+  host: infinispan-xsite-route-jhua04-dev.apps.rm1.0a51.p1.openshiftapps.com
+  to:
+    kind: Service
+    name: jgroups-gossip-router
+  port:
+    targetPort: gossip
+  tls:
+    termination: passthrough

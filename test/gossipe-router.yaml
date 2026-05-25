@@ -1,0 +1,39 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: jgroups-gossip-router
+  labels:
+    app: jgroups-gossip-router
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: jgroups-gossip-router
+  template:
+    metadata:
+      labels:
+        app: jgroups-gossip-router
+    spec:
+      containers:
+      - name: gossip-router
+        # Uses the standard Infinispan/Data Grid image already in your cluster
+        image: quay.io/infinispan/server:16.1
+        command:
+          - sh
+          - -c
+          - /opt/gossiprouter/bin/launch.sh
+        ports:
+        - containerPort: 12001
+          name: gossip
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: jgroups-gossip-router
+spec:
+  selector:
+    app: jgroups-gossip-router
+  ports:
+  - name: gossip
+    port: 12001
+    targetPort: 12001
