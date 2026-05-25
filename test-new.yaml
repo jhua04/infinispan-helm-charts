@@ -19,11 +19,11 @@ metadata:
 type: Opaque
 stringData:
   username: monitor
-  password: skFtYeXC
+  password: YHYiFc9w
   identities-batch: |-
     credentials add keystore -c password -p secret --path="internal-credentials.pfx"
-    user create developer -p skFtYeXC -g admin
-    user create monitor -p skFtYeXC --users-file metrics-users.properties --groups-file metrics-groups.properties
+    user create developer -p YHYiFc9w -g admin
+    user create monitor -p YHYiFc9w --users-file metrics-users.properties --groups-file metrics-groups.properties
 ---
 # Source: infinispan/templates/tls_secret.yaml
 apiVersion: v1
@@ -170,12 +170,25 @@ data:
         transport:
           cluster: ${infinispan.cluster.name:cluster}
           node-name: ${infinispan.node.name:}
-          stack: kubernetes
+          stack: xsite
           urn:infinispan:server:16.1:securityRealm: cluster-transport
       jgroups:
         stacks:
           bridge:
             stack:
+              ASYM_ENCRYPT:
+                asymAlgorithm: RSA
+                asymKeylength: 2048
+                changeKeyOnCoodLeave: false
+                changeKeyOnLeave: false
+                stack.combine: INSERT_BEFORE
+                stack.position: pbcast.NAKACK2
+                useExternalKeyExchange: true
+              SSL_KEY_EXCHANGE:
+                keyStoreName: keystore.p12
+                keyStorePassword: password
+                stack.combine: INSERT_AFTER
+                stack.position: VERIFY_SUSPECT2
               TCP:
                 bindPort: 7900
               TCPPING:
@@ -572,8 +585,8 @@ spec:
   template:
     metadata:
       annotations:
-        checksum/config: 9c00441b38f579c3d7b79bbd287c87c780d25611942bed93d08a744073a30cb6
-        checksum/identities: 699b15816aadcf0a14c07685573aff1b5e39f8039afd2afda5362e58d7dfac36
+        checksum/config: 01874d537864e91c7dbb771c83838734d9169bf6922ee56eacff5dcdb1fd2950
+        checksum/identities: e9ec7bb21b585c486460f538d308af227ee67daa5b9e31c2204abfe0ecab92eb
         
       labels:
         clusterName: infinispan

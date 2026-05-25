@@ -11,6 +11,19 @@ deploy:
         bridge:
           stack:
             extends: tcp
+            SSL_KEY_EXCHANGE: 
+              keyStoreName: keystore.p12
+              keyStorePassword: password
+              stack.combine: INSERT_AFTER
+              stack.position: VERIFY_SUSPECT2
+            ASYM_ENCRYPT:
+              asymKeylength: 2048
+              asymAlgorithm: RSA
+              changeKeyOnCoodLeave: false
+              changeKeyOnLeave: false
+              useExternalKeyExchange: true
+              stack.combine: INSERT_BEFORE
+              stack.position: pbcast.NAKACK2
             TCP:
               bindPort: 7900
             TCPPING:
@@ -31,7 +44,7 @@ deploy:
                 name: jhua04
     cacheContainer:
       transport:
-         stack: "kubernetes"
+         stack: xsite
          urn:infinispan:server:16.1:securityRealm: "cluster-transport"
     server:
       security:
