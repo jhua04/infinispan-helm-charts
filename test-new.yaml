@@ -19,11 +19,11 @@ metadata:
 type: Opaque
 stringData:
   username: monitor
-  password: G7ASXDwC
+  password: Pqz6zbIa
   identities-batch: |-
     credentials add keystore -c password -p secret --path="internal-credentials.pfx"
-    user create developer -p G7ASXDwC -g admin
-    user create monitor -p G7ASXDwC --users-file metrics-users.properties --groups-file metrics-groups.properties
+    user create developer -p Pqz6zbIa -g admin
+    user create monitor -p Pqz6zbIa --users-file metrics-users.properties --groups-file metrics-groups.properties
 ---
 # Source: infinispan/templates/tls_secret.yaml
 apiVersion: v1
@@ -179,9 +179,7 @@ data:
               TCP:
                 bindPort: 7900
               TCPGOSSIP:
-                initialHosts: infinispan-xsite-route-jhua04-dev.apps.rm1.0a51.p1.openshiftapps.com,infinispan-xsite-route-suke04-dev.apps.rm1.0a51.p1.openshiftapps.com
-                numInitialHosts: 2
-                timeout: 3000
+                initial_hosts: infinispan-xsite-route-jhua04-dev.apps.rm1.0a51.p1.openshiftapps.com[443],infinispan-xsite-route-suke04-dev.apps.rm1.0a51.p1.openshiftapps.com[443]
               extends: tcp
           xsite:
             stack:
@@ -494,8 +492,8 @@ spec:
   template:
     metadata:
       annotations:
-        checksum/config: f45f3d81bc666915a5001c15c2d28a49fdb2dcded358cb9423d57fbe90a0ab15
-        checksum/identities: 3c6a4bc14b53bef44a7ebd77c9bd2115d3e4f0e7bfc21514650d8e8fe2d56b5a
+        checksum/config: 886f322a95180468effe07d37cc6a3cbd9c0af37b6214050d6ec79c1c4052b22
+        checksum/identities: 4b5be8893c665b7e059ab18fcbb464fbac41b702f5cebd292c3b6e07ef9cde35
         
       labels:
         clusterName: infinispan
